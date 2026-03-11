@@ -42,9 +42,16 @@ public class QueryService {
         }
 
         long start = System.currentTimeMillis();
-        List<Map<String, Object>> result = lineItemRepository.findPricingSummaryReport(shipDate);
+        List<Map<String, Object>> rawResult = lineItemRepository.findPricingSummaryReport(shipDate);
         long duration = System.currentTimeMillis() - start;
         log.info("DB Query executed in {} ms", duration);
+
+        List<Map<String, Object>> result = null;
+        if (rawResult != null) {
+            result = rawResult.stream()
+                    .map(map -> (Map<String, Object>) new java.util.LinkedHashMap<>(map))
+                    .collect(java.util.stream.Collectors.toList());
+        }
 
         if (cacheEnabled && result != null && !result.isEmpty()) {
             redisTemplate.opsForValue().set(cacheKey, result, Duration.ofMinutes(ttlMinutes));
@@ -66,9 +73,16 @@ public class QueryService {
         }
 
         long start = System.currentTimeMillis();
-        List<Map<String, Object>> result = supplierRepository.findSupplierStatsByNation();
+        List<Map<String, Object>> rawResult = supplierRepository.findSupplierStatsByNation();
         long duration = System.currentTimeMillis() - start;
         log.info("DB Query executed in {} ms", duration);
+
+        List<Map<String, Object>> result = null;
+        if (rawResult != null) {
+            result = rawResult.stream()
+                    .map(map -> (Map<String, Object>) new java.util.LinkedHashMap<>(map))
+                    .collect(java.util.stream.Collectors.toList());
+        }
 
         if (cacheEnabled && result != null && !result.isEmpty()) {
             redisTemplate.opsForValue().set(cacheKey, result, Duration.ofMinutes(ttlMinutes));
