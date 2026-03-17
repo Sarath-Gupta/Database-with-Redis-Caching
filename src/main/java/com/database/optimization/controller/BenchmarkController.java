@@ -1,5 +1,6 @@
 package com.database.optimization.controller;
 
+import com.database.optimization.service.CacheManagerService;
 import com.database.optimization.service.QueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,12 +18,13 @@ import java.util.Map;
 public class BenchmarkController {
 
     private final QueryService queryService;
+    private final CacheManagerService cacheManagerService;
 
     @GetMapping("/pricing-summary")
     public ResponseEntity<Map<String, Object>> getPricingSummary(
-            @RequestParam(value = "date", defaultValue = "1998-12-01") 
+            @RequestParam(value = "date", defaultValue = "1998-12-01")
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        
+
         long start = System.currentTimeMillis();
         List<Map<String, Object>> data = queryService.getPricingSummary(date);
         long duration = System.currentTimeMillis() - start;
@@ -31,7 +33,6 @@ public class BenchmarkController {
         response.put("executionTimeMs", duration);
         response.put("resultCount", data.size());
         response.put("data", data);
-
         return ResponseEntity.ok(response);
     }
 
@@ -45,19 +46,12 @@ public class BenchmarkController {
         response.put("executionTimeMs", duration);
         response.put("resultCount", data.size());
         response.put("data", data);
-
         return ResponseEntity.ok(response);
-    }
-
-    @PostMapping("/config/cache")
-    public ResponseEntity<String> toggleCache(@RequestParam boolean enabled) {
-        queryService.setCacheEnabled(enabled);
-        return ResponseEntity.ok("Cache enabled: " + enabled);
     }
 
     @PostMapping("/config/flush")
     public ResponseEntity<String> flushCache() {
-        queryService.clearCache();
+        cacheManagerService.clearCache();
         return ResponseEntity.ok("Cache flushed");
     }
 }
